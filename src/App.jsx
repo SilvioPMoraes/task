@@ -1,8 +1,8 @@
-import Tasks from "./components/Tasks";
-import AddTasks from "./components/AddTasks";
 import { useEffect, useState } from "react";
+import AddTask from "./components/AddTask";
+import Tasks from "./components/Tasks";
 import { v4 } from "uuid";
-//import { method } from "requests";
+import Title from "./components/Title";
 
 function App() {
   const [tasks, setTasks] = useState(
@@ -10,62 +10,57 @@ function App() {
   );
 
   useEffect(() => {
-    //console.log("useEffect task alteradas");
     localStorage.setItem("tasks", JSON.stringify(tasks));
   }, [tasks]);
 
-  //--È executada apenas 1x
   useEffect(() => {
-    const fethtasks = async () => {
-      //-- Chama api e armazena no tasks
+    const fetchTasks = async () => {
       const response = await fetch(
         "https://jsonplaceholder.typicode.com/todos?_limit=10",
-
-        { method: "GET" }
+        {
+          method: "GET",
+        }
       );
       const data = await response.json();
-      console.log(data);
+      setTasks(data);
     };
-
-    fethtasks();
+    // SE QUISER, VOCÊ PODE CHAMAR UMA API PARA PEGAR AS TAREFAS
+    // fetchTasks();
   }, []);
 
-  function onTaskClick(TaskId) {
-    const newTasks = tasks.map((tasks) => {
-      //preciso atualizar esta tarefa
-      if (tasks.id == TaskId) {
-        return { ...tasks, isCompleted: !tasks.isCompleted };
+  function onTaskClick(taskId) {
+    const newTasks = tasks.map((task) => {
+      // PRECISO ATUALIZAR ESSA TAREFA
+      if (task.id === taskId) {
+        return { ...task, isCompleted: !task.isCompleted };
       }
 
-      //Nao preciso atualiza esta tarefa
-      return tasks;
+      // NÃO PRECISO ATUALIZAR ESSA TAREFA
+      return task;
     });
-
     setTasks(newTasks);
   }
 
-  function onDeleteTaskClick(TaskId) {
-    const newTasks = tasks.filter((tasks) => tasks.id != TaskId);
+  function onDeleteTaskClick(taskId) {
+    const newTasks = tasks.filter((task) => task.id !== taskId);
     setTasks(newTasks);
   }
 
   function onAddTaskSubmit(title, description) {
-    const newTasks = {
+    const newTask = {
       id: v4(),
       title,
       description,
       isCompleted: false,
     };
-    setTasks([...tasks, newTasks]);
+    setTasks([...tasks, newTask]);
   }
 
   return (
     <div className="w-screen h-screen bg-slate-500 flex justify-center p-6">
       <div className="w-[500px] space-y-4">
-        <h1 className="text-3xl text-slate-100 font-bold text-center">
-          Gerenciador de tarefas
-        </h1>
-        <AddTasks onAddTaskSubmit={onAddTaskSubmit} />
+        <Title>Gerenciador de Tarefas</Title>
+        <AddTask onAddTaskSubmit={onAddTaskSubmit} />
         <Tasks
           tasks={tasks}
           onTaskClick={onTaskClick}
